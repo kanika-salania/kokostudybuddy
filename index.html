@@ -157,6 +157,7 @@ var SUBJ={
  cost:{name:'Cost Accounting',col:'var(--cost)',p:2},
  sw:{name:'Software Dev',col:'var(--sw)',p:2},
  aut:{name:'Automation Tech',col:'var(--aut)',p:2},
+ md:{name:'Mechanical Design 2',col:'#e0709a',p:2},
  rev:{name:'Wrap-up',col:'var(--accent)',p:2}
 };
 var KIND={theory:'Theory',ex:'Exercises',mock:'Timed mock',review:'Review and fix'};
@@ -167,13 +168,13 @@ function seedTasks(){
  var th='Skim the lecture notes, write a one-page formula card from memory, redo 2 worked examples without looking.';
  var FR='First 5 minutes: copy the key formulas from your notes onto a blank page, cover them, then try to rewrite them. Peek whenever you are stuck, that is how they stick. ';
  var WHYT='Read the why first. ';
- function mod(t,x,th,ex,rec){var a=add('maths',t,'theory',th,{note:WHYT+th_note});var e=add('maths',t,'ex',ex,{after:[a],note:FR+'Exam exercise "'+x+'", then about 10 of your exam-style questions plus the extra practice on the sheet. Mark every answer and note the mistake type.'});if(rec)add('maths','Formula recall: '+rec,'review',20,{after:[e],note:'By now you have used these. Blank page, write every formula and definition you can, then open your notes to check and rewrite the ones you missed.'});return e}
+ function mod(t,x,th,ex,rec,p2){var a=add('maths',t,'theory',th,{note:WHYT+th_note});var pa=[a];if(p2)pa.push(add('maths',t+', second pass','theory',p2,{after:[a],note:'Second pass. Reread the theory with the exercise sheet open next to it. For each definition, find the exercise that uses it. Redo two worked examples from the notes without looking, then copy the formulas onto one page.'}));var e=add('maths',t,'ex',ex,{after:pa,note:FR+'Exam exercise "'+x+'", then about 10 of your exam-style questions plus the extra practice on the sheet. Mark every answer and note the mistake type.'});if(rec)add('maths','Formula recall: '+rec,'review',20,{after:[e],note:'By now you have used these. Blank page, write every formula and definition you can, then open your notes to check and rewrite the ones you missed.'});return e}
  var th_note=th;
  var tk=add('maths','Differentiation and integration toolkit','theory',60,{note:WHYT+'Product, quotient and chain rule, standard derivatives, substitution, integration by parts, partial fractions. One page of rules with a worked example each.'});
  add('maths','Differentiation and integration toolkit','ex',90,{after:[tk],note:FR+'30 quick drills: 15 derivatives, 15 integrals. Redo any you miss the next day. Every later topic reuses these.'});
  var tkx='maths'+T.length;
  th_note=th;
- mod('2.1 Functions, continuity & partial derivatives','Functions, Continuity, Partial Derivatives',60,120);
+ mod('2.1 Functions, continuity & partial derivatives','Functions, Continuity, Partial Derivatives',60,120,null,40);
  mod('2.2 Error propagation, Taylor & extrema','Error propagation, Taylor Expansion & Extrema',60,120,'derivatives, partials and Taylor');
  mod('1.1 Vectors, matrices & linear systems','Matrices & Linear Systems',50,100);
  mod('3.1 First-order ODEs','First order ODEs',60,120);
@@ -227,7 +228,7 @@ function seedTasks(){
  var s3=add('sw','Use cases and user stories','theory',30,{note:'Read the why first. Write 3 use cases and 5 user stories for a small app. Know actors, goals, acceptance criteria.'});
  add('sw','Judge AI code and stories, debugging','ex',60,{after:[s3,st[4]],note:'Take AI-generated stories or code and judge whether they are well implemented. Match a small functionality to code and find the error.'});
  add('sw','Testing','theory',30,{after:[st[4]],note:'Unit tests, test cases, edge cases. Write 5 test cases for one assignment function.'});
- add('sw','Mechanical Design 2 project work','ex',60,{note:'Project work for the Mechanical Design 2 course. Use this slot to move the project forward.'});
+ add('md','Mechanical Design 2 project work','ex',60,{note:'Project work for the Mechanical Design 2 course. Use this slot to move the project forward.'});
  add('sw','Present out loud','review',40,{nb:'2026-12-19',note:'Explain each solution out loud as if presenting in class. Pure syntax is not tested, concepts are.'});
 
  var q1=add('aut','Logic to PLC: truth table, Karnaugh map, FBD','theory',30,{note:'Read the why first. A switch circuit becomes a truth table, then a minimal expression, then FBD blocks. Practise the Karnaugh grouping rules.'});
@@ -269,7 +270,9 @@ function seedTasks(){
   [/exam example|Calculation exam|Lecture \d (Abs|Var|Stand|Intro)/,'Cost accounting exams are calculation heavy. Each method answers a different question about profit and cost.'],
   [/^1\.6|^1\.7|^1\.9|Mohr|Stress|Strain|Constitutive|Bending/,'This is the part of Eng Mech where you feel shaky, so it carries the most gain for the exam.']
  ];
- var WD={maths:'Ties this topic to a real problem so it sticks.',em:'Every structure you ever design starts with these ideas.',cost:'Pricing and profit decisions depend on these numbers.',sw:'This is the core of what you present and get tested on.',aut:'Industrial machines run on these ideas.'};
+ var WD={md:'The project is part of the grade, so steady progress beats a last-minute rush.',maths:'Ties this topic to a real problem so it sticks.',em:'Every structure you ever design starts with these ideas.',cost:'Pricing and profit decisions depend on these numbers.',sw:'This is the core of what you present and get tested on.',aut:'Industrial machines run on these ideas.'};
+ var LINKS=[[/^1\.1/,'section-vectors-matrices-linear-systems.html'],[/^1\.2/,'section-determinants-inverse-matrices.html'],[/^1\.3/,'section-eigenvalues-eigenvectors.html'],[/^2\.1/,'section-functions-continuity-partial-derivatives.html'],[/^2\.2/,'section-error-propagation-taylor-extrema.html'],[/^3\.1/,'section-first-order-odes.html'],[/^3\.2/,'section-higher-order-linear-odes.html'],[/^4\.1/,'section-double-triple-integrals.html'],[/^4\.2/,'section-curves-scalar-line-integrals.html'],[/^4\.3/,'section-vector-fields-vectorial-line-integrals.html']];
+ T.forEach(function(t){if(t.subj==='maths'&&t.kind==='theory'){for(var li=0;li<LINKS.length;li++){if(LINKS[li][0].test(t.topic)){t.link='https://ulischlickewei.github.io/egm-maths2/'+LINKS[li][1];break}}}});
  T.forEach(function(t){var w=null;for(var i=0;i<WHY.length;i++){if(WHY[i][0].test(t.topic)){w=WHY[i][1];break}}t.why=w||WD[t.subj]||''});
  return T;
 }
@@ -278,7 +281,7 @@ function seedClasses(){
  return [
   {id:'k1',title:'Eng Mechanics',dow:1,start:'08:15',end:'09:45',room:'G204',subj:'em'},
   {id:'k2',title:'Software Dev',dow:1,start:'11:35',end:'13:05',room:'K010',subj:'sw'},
-  {id:'k3',title:'MDES2 (Maths)',dow:2,start:'08:15',end:'11:25',room:'C204, G201',subj:'maths'},
+  {id:'k3',title:'Mechanical Design 2',dow:2,start:'08:15',end:'11:25',room:'C204, G201',subj:'md'},
   {id:'k4',title:'Eng Mechanics',dow:2,start:'13:15',end:'15:40',room:'G204',subj:'em'},
   {id:'k5',title:'Software Dev',dow:3,start:'12:20',end:'14:00',room:'K010',subj:'sw'},
   {id:'k6',title:'Cost Accounting',dow:4,start:'09:00',end:'12:20',room:'K115',subj:'cost'},
@@ -290,7 +293,7 @@ var GYMPLAN={0:{from:'08:50',to:'10:30',pref:'08:50'},6:{from:'08:50',to:'10:30'
 function newState(now){
  var today=dstr(now);
  var st=Math.ceil((now.getHours()*60+now.getMinutes()+15)/5)*5;
- return {v:7,created:today,startMin:st,updated:0,
+ return {v:12,created:today,startMin:st,updated:0,
   settings:{dayStart:'08:00',dayEnd:'22:00',maxStudy:360,walkMin:15,busMin:10,goHomeGap:150,gymMin:65,library:true,libTo:'17:45',wkLibFrom:'11:00',wkLibTo:'16:00',dinnerMin:60,dinnerAt:'18:30',groceryMin:60,cleanMin:30,
    gymDays:[6,0,3,5],gymPlan:GYMPLAN,groceryDays:[0,3],cleanDays:[6,3],lectureEnd:ENDD},
   classes:seedClasses(),skip:[],events:[],tasks:seedTasks(),sessions:[],lifeDone:{},bonus:{},
@@ -355,9 +358,16 @@ function dayModel(S,date){
    var dw0=dowOf(date),gp0=(st.gymPlan||GYMPLAN)[dw0],gymEve=st.gymDays.indexOf(dw0)>=0&&gp0&&toM(gp0.pref)>=toM('16:00');
    lateDay=!!(st.library&&st.libLate!==''&&st.groceryDays.indexOf(dw0)<0&&st.cleanDays.indexOf(dw0)<0&&!gymEve);
    if(lateDay){lt=toM(st.libLate||'21:30');cap=Math.max(cap,st.maxStudy+60)}
-   if(st.library&&lt-homeAt>=45&&lt-homeAt<=600)homeAt=lt;
-   blocks.push({type:'walk',s:homeAt,e:homeAt+w,title:'Walk home'});
-   uni.push([spanStart,homeAt]);
+   if(st.library&&lt-homeAt>=45&&lt-homeAt<=720)homeAt=lt;
+   var oc=S.once&&S.once[date];
+   if(oc&&oc.arrive){
+    var ar2=toM(oc.arrive);
+    blocks.push({type:'walk',s:toM(last.end),e:toM(last.end)+w,title:'Walk home'});uni.push([spanStart,toM(last.end)]);
+    blocks.push({type:'walk',s:ar2-w,e:ar2,title:'Walk to uni'});blocks.push({type:'walk',s:lt,e:lt+w,title:'Walk home'});uni.push([ar2,lt]);
+   }else{
+    blocks.push({type:'walk',s:homeAt,e:homeAt+w,title:'Walk home'});
+    uni.push([spanStart,homeAt]);
+   }
   }
  }
  if(!away&&st.library&&(dowOf(date)===0||dowOf(date)===6)&&!blocks.some(function(b){return b.allDay})){
@@ -366,10 +376,11 @@ function dayModel(S,date){
  }
  if(!away&&!blocks.some(function(b){return b.allDay})){
   var dw=dowOf(date),wk=dw===0||dw===6;
+  var oc2=S.once&&S.once[date];
   var flex=[
    {key:'dinner',title:lateDay?'Dinner at uni (bring it packed)':'Cook and dinner',icon:'pot',mins:lateDay?45:st.dinnerMin,from:Math.max(first,toM('17:30')),to:toM('20:45'),pref:toM(st.dinnerAt),cat:'home'},
-   {key:'lunch',title:'Lunch break',icon:'pot',mins:40,from:Math.max(first,toM('11:30')),to:toM('14:45'),pref:toM('12:30'),cat:'body'}];
-  if(st.gymDays.indexOf(dw)>=0){var gp=(st.gymPlan||GYMPLAN)[dw]||{from:'13:30',to:'21:15',pref:'17:00'};flex.push({key:'gym',title:'Gym',sub:'includes the '+st.busMin+' min bus each way and a shower',icon:'dumbbell',mins:st.gymMin+2*st.busMin,from:Math.max(first,toM(gp.from)),to:toM(gp.to),pref:toM(gp.pref),cat:'body'})}
+   {key:'lunch',title:'Lunch break',icon:'pot',mins:40,from:Math.max(first,toM((oc2&&oc2.lunch)?'11:00':'11:30')),to:toM('14:45'),pref:toM((oc2&&oc2.lunch)||'12:30'),cat:'body'}];
+  var oc2=S.once&&S.once[date];if(st.gymDays.indexOf(dw)>=0||(oc2&&oc2.gym)){var gp=(oc2&&oc2.gym)||(st.gymPlan||GYMPLAN)[dw]||{from:'13:30',to:'21:15',pref:'17:00'};flex.push({key:'gym',title:'Gym',sub:'includes the '+st.busMin+' min bus each way and a shower',icon:'dumbbell',mins:st.gymMin+2*st.busMin,from:Math.max(first,toM(gp.from)),to:toM(gp.to),pref:toM(gp.pref),cat:'body'})}
   if(st.groceryDays.indexOf(dw)>=0)flex.push({key:'groceries',title:'Groceries',icon:'bag',mins:st.groceryMin,from:Math.max(first,toM('09:30')),to:toM('20:30'),pref:wk?toM('11:00'):toM('17:30'),cat:'home'});
   if(st.cleanDays.indexOf(dw)>=0)flex.push({key:'cleaning',title:'Tidy and clean the flat',icon:'home',mins:st.cleanMin,from:Math.max(first,toM('09:30')),to:toM('21:30'),pref:wk?toM('15:00'):toM('17:30'),cat:'home'});
   flex.forEach(function(f){
@@ -415,6 +426,7 @@ function planAll(S,now){
     var x=arr[i];
     if(x.need<=0)continue;
     if(x.t.notBefore&&date<x.t.notBefore)continue;
+    if(S.hold&&S.hold[date]&&S.hold[date].indexOf(x.t.id)>=0)continue;
     if(!x.t.after.every(function(id){var p=tmap[id];return !p||(p.need<=0&&p.lastEnd<=abs)}))continue;
     el.push(x);
    }
@@ -437,6 +449,8 @@ function planAll(S,now){
   if(cap<30)return;
   var free=subtractIv(dm.free,keptHere.filter(function(x){return x.status!=='missed'&&x.status!=='passed'}).map(function(x){return {s:x.s,e:x.e}}));
   if(date===today)free=subtractIv(free,[{s:0,e:Math.ceil((nm+10)/5)*5}]);
+  if(S.rest&&S.rest[date]!=null)free=subtractIv(free,[{s:S.rest[date],e:1440}]);
+  if(S.block&&S.block[date])free=subtractIv(free,S.block[date]);
   var placed={},prev=null;
   free.forEach(function(iv){
    var cur=iv.s;
@@ -605,10 +619,47 @@ async function connect(){
 /* ---------- core actions ---------- */
 function replan(){planAll(S,nowD());persist()}
 function migrate(){
+ if(S.v===11){
+  var n11=nowD();S.passes=S.passes||{};S.passes[weekKey(dstr(n11))]=0;S.pet.hearts=5;S.pet.heal=0;
+  S.sessions.forEach(function(x){if(x.status==='missed'&&x.needsAck&&x.date<=dstr(n11)){x.status='passed';x.needsAck=false}});
+  S.v=12;planAll(S,n11);return
+ }
+ if(S.v===10){
+  if(dstr(nowD())<='2026-12-08'&&S.skip.indexOf('k4@2026-12-08')<0)S.skip.push('k4@2026-12-08');
+  S.v=11;migrate();return
+ }
+ if(S.v===9){
+  S.classes.forEach(function(c){if(c.id==='k3'){c.title='Mechanical Design 2';c.subj='md'}});
+  S.tasks.forEach(function(t){if(t.topic==='Mechanical Design 2 project work'){t.subj='md'}if(t.subj==='md'&&!t.why)t.why='The project is part of the grade, so steady progress beats a last-minute rush.'});
+  S.once=S.once||{};
+  if(dstr(nowD())<='2026-12-08')S.once['2026-12-08']={lunch:'11:30'};
+  var i21=-1,e21=null;
+  S.tasks.forEach(function(t,i){if(t.subj==='maths'&&t.topic==='2.1 Functions, continuity & partial derivatives'){if(t.kind==='theory')i21=i;else if(t.kind==='ex')e21=t}});
+  if(i21>=0&&e21&&!S.tasks.some(function(t){return t.id==='m21b'})){
+   var th21=S.tasks[i21];
+   S.tasks.splice(i21+1,0,{id:'m21b',subj:'maths',topic:th21.topic+', second pass',kind:'theory',mins:40,done:0,after:[th21.id],notBefore:null,note:'Second pass. Reread the theory with the exercise sheet open next to it. For each definition, find the exercise that uses it. Redo two worked examples from the notes without looking, then copy the formulas onto one page.',why:th21.why||'',link:th21.link||''});
+   if(e21.after.indexOf('m21b')<0)e21.after.push('m21b');
+  }
+  S.v=10;migrate();return
+ }
+ if(S.v===8){
+  var seen={};
+  S.sessions.forEach(function(x){if(x.status==='passed')seen[x.date+'|'+x.s+'|'+x.e+'|'+x.taskId]=1});
+  S.sessions=S.sessions.filter(function(x){return !(x.status==='missed'&&seen[x.date+'|'+x.s+'|'+x.e+'|'+x.taskId])});
+  var n8=nowD(),t8=dstr(n8);S.hold=S.hold||{};S.rest=S.rest||{};
+  S.sessions.forEach(function(x){if(x.date===t8&&x.status==='passed'){(S.hold[t8]=S.hold[t8]||[]).indexOf(x.taskId)<0&&S.hold[t8].push(x.taskId)}});
+  if(t8==='2026-12-07'&&n8.getHours()*60+n8.getMinutes()>=1140)S.rest[t8]=Math.ceil((n8.getHours()*60+n8.getMinutes()+10)/5)*5;
+  S.v=9;migrate();return
+ }
+ if(S.v===7){
+  var fl=seedTasks(),ml={};fl.forEach(function(t){ml[t.subj+'|'+t.topic+'|'+t.kind]=t});
+  S.tasks.forEach(function(t){var f=ml[t.subj+'|'+t.topic+'|'+t.kind];if(f&&f.link)t.link=f.link});
+  S.v=8;migrate();return
+ }
  if(S.v===6){
   var fr=seedTasks(),mp={};fr.forEach(function(t){mp[t.subj+'|'+t.topic+'|'+t.kind]=t});
-  S.tasks.forEach(function(t){var f=mp[t.subj+'|'+t.topic+'|'+t.kind];if(f){t.note=f.note;t.why=f.why}});
-  S.v=7;planAll(S,nowD());return
+  S.tasks.forEach(function(t){var f=mp[t.subj+'|'+t.topic+'|'+t.kind];if(f){t.note=f.note;t.why=f.why;if(f.link)t.link=f.link}});
+  S.v=7;migrate();return
  }
  if(S.v===5){
   var n5=nowD();S.capBoost=S.capBoost||{};
@@ -623,7 +674,7 @@ function migrate(){
   S.v=5;planAll(S,n0);migrate();return
  }
  if(S.v===3){S.settings.gymPlan=GYMPLAN;S.v=4}
- if(S.v===4||S.v===5||S.v===6){migrate();return}
+ if(S.v>=4&&S.v<=11){migrate();return}
  if(S.v<3){
   if(S.v>=2){var st=S.settings;st.gymDays=[6,0,3,5];st.gymPlan=GYMPLAN;st.gymMin=65;st.library=true;st.libTo='17:45';st.wkLibFrom='11:00';st.wkLibTo='16:00';S.v=4;planAll(S,nowD());return}
  }
@@ -785,13 +836,13 @@ function itemHTML(it,date,today,nm){
   var acts='';
   if(x.status==='todo'){
    acts='<button class="btn sm primary" data-act="start" data-id="'+x.id+'" '+(date===today?'':'disabled')+'>'+ic(date===today?'play':'lock')+' '+(isNow?'Lock in':'Start')+'</button>'+
-    '<button class="btn sm ghost" data-act="cant" data-id="'+x.id+'">I can\u2019t make it</button>';
+    (isNow?'<button class="btn sm ghost" data-act="cant" data-id="'+x.id+'">I can\u2019t make it</button>':'<button class="btn sm ghost" data-act="resched" data-id="'+x.id+'">Reschedule</button>');
    if(late&&!isNow)acts='';
   }
   if(x.status==='running')acts='<button class="btn sm primary" data-act="resume" data-id="'+x.id+'">'+ic('play')+' Back to focus</button>';
   body='<div class="h"><span class="grow">'+esc(SUBJ[x.subj].name)+' <span class="tag">'+(KIND[t.kind]||'')+'</span></span><span class="tiny muted">'+fmtDur(x.e-x.s)+'</span></div>'+
    '<div style="font-weight:700">'+esc(t.topic)+'</div>'+(x.uni?'<div class="note">'+ic('school')+' Fits the gap at uni, no walk needed.</div>':'')+
-   (x.status==='todo'||x.status==='running'?'<div class="note">'+esc(t.note)+'</div>'+(t.why?'<div class="why">'+esc(t.why)+'</div>':''):'')+(tag?'<div style="margin-top:6px">'+tag+'</div>':'')+(acts?'<div class="acts">'+acts+'</div>':'');
+   (x.status==='todo'||x.status==='running'?'<div class="note">'+esc(t.note)+'</div>'+(t.why?'<div class="why">'+esc(t.why)+'</div>':'')+(t.link?'<div class="why"><a href="'+t.link+'" target="_blank" rel="noopener" style="color:inherit">Open the lecture notes for this topic</a></div>':''):'')+(tag?'<div style="margin-top:6px">'+tag+'</div>':'')+(acts?'<div class="acts">'+acts+'</div>':'');
  }
  return '<div class="it '+cls+'" style="--c:'+c+'">'+tm+'<div class="b">'+body+'</div></div>';
 }
@@ -881,7 +932,7 @@ function openFocus(id){
  var x=sessionOf(id),t=taskOf(x.taskId)||{topic:'Study',note:''},dur=x.e-x.s;
  var f=$('focus');
  f.innerHTML='<div class="inner"><div class="small muted" style="margin-top:8px">'+esc(SUBJ[x.subj].name)+', '+fmtDur(dur)+'</div><h2 style="margin:4px 0 6px">'+esc(t.topic)+'</h2><div style="text-align:center">'+pipSVG({mood:'focus',worn:S.pet.worn,big:true})+'</div>'+
-  '<div class="clock" id="clock">--:--</div><div class="prog" style="margin:12px 0"><i id="fbar" style="width:0"></i></div><div class="card" style="text-align:left">'+esc(t.note||'Work through the task. Phone away.')+'</div>'+(t.why?'<div class="why" style="margin-top:10px">Why it matters: '+esc(t.why)+'</div>':'')+
+  '<div class="clock" id="clock">--:--</div><div class="prog" style="margin:12px 0"><i id="fbar" style="width:0"></i></div><div class="card" style="text-align:left">'+esc(t.note||'Work through the task. Phone away.')+'</div>'+(t.why?'<div class="why" style="margin-top:10px">Why it matters: '+esc(t.why)+'</div>':'')+(t.link?'<div class="why" style="margin-top:10px"><a href="'+t.link+'" target="_blank" rel="noopener" style="color:inherit">Open the lecture notes for this topic</a></div>':'')+
   '<button class="btn primary" data-act="finish" data-id="'+id+'" style="width:100%">Finish and check in</button><div class="note">Finish early and you only get credit for the real minutes. The rest goes back on your plan.</div></div>';
  f.className='on';clearInterval(focusT);
  function tick(){var left=dur*60-Math.floor((Date.now()-x.startedAt)/1000);
@@ -970,7 +1021,12 @@ function act(a,b){
   case 'finish':openCheckin(d.id);break;
   case 'conf':confSel=Number(d.v);Array.prototype.forEach.call($('conf').children,function(c){c.classList.toggle('on',c===b)});break;
   case 'submitCheckin':submitCheckin(d.id);break;
-  case 'cant':{var xs=sessionOf(d.id);xs.status='missed';xs.needsAck=true;persist();maybeMissedModal();break}
+  case 'resched':{var xr=sessionOf(d.id),tr=taskOf(xr.taskId)||{topic:'this session'};modal('<h2>Reschedule</h2><p class="muted" style="margin:4px 0 10px">'+esc(tr.topic)+', '+fmtDur(xr.e-xr.s)+'. Moving it ahead of time costs nothing. Missing it afterwards does.</p><div style="display:grid;gap:8px"><button class="btn" data-act="reschedDo" data-id="'+xr.id+'" data-w="slot">Find another time that day</button><button class="btn" data-act="reschedDo" data-id="'+xr.id+'" data-w="day">Move it to another day</button><button class="btn" data-act="reschedDo" data-id="'+xr.id+'" data-w="off">I am done from this point that day</button><button class="btn ghost" data-act="closeModal">Never mind</button></div>');break}
+  case 'reschedDo':{var xd=sessionOf(d.id);S.hold=S.hold||{};S.rest=S.rest||{};S.block=S.block||{};
+   if(d.w==='slot'){(S.block[xd.date]=S.block[xd.date]||[]).push({s:xd.s,e:xd.e})}
+   else{(S.hold[xd.date]=S.hold[xd.date]||[]).push(xd.taskId);if(d.w==='off')S.rest[xd.date]=Math.min(S.rest[xd.date]==null?1e9:S.rest[xd.date],xd.s)}
+   closeModal();replan();render();toast('Rescheduled, plan updated');break}
+  case 'cant':{var xs=sessionOf(d.id);xs.status='missed';xs.needsAck=true;var nmc=nowD().getHours()*60+nowD().getMinutes();S.hold=S.hold||{};(S.hold[xs.date]=S.hold[xs.date]||[]).push(xs.taskId);if(xs.date===dstr(nowD())&&xs.s>=nmc){S.rest=S.rest||{};S.rest[xs.date]=Math.min(S.rest[xs.date]==null?1e9:S.rest[xs.date],xs.s)}persist();maybeMissedModal();break}
   case 'usePass':{var wk=weekKey(dstr(nowD()));S.passes[wk]=(S.passes[wk]||0)+1;var xp=sessionOf(d.id);xp.status='passed';xp.needsAck=false;persist();afterMissedChoice();break}
   case 'ownIt':{var xo=sessionOf(d.id);xo.needsAck=false;S.pet.hearts=Math.max(0,S.pet.hearts-1);S.pet.streak=0;S.pet.heal=0;S.log.push({d:xo.date,t:'missed',id:xo.taskId});S.log=S.log.slice(-150);persist();afterMissedChoice();break}
   case 'life':{var key=d.d+'|'+d.k;if(S.lifeDone[key]){delete S.lifeDone[key]}else{S.lifeDone[key]=1;if(!S.bonus['l'+key]){S.bonus['l'+key]=1;S.pet.xp+=8;S.pet.coins+=4;toast('+8 XP, +4 coins');burst()}}persist();render();break}
